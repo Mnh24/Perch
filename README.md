@@ -35,7 +35,19 @@ stats and everyday tools.
   Clean old Downloads, Flush DNS, Mouse scroll direction
 - World clocks and a quick-notes scratchpad
 
-## Install
+## Download
+
+Get `Perch-x.y.zip` from the [Releases](../../releases) page, unzip it and move **Perch.app** to
+`/Applications`. It runs on Apple Silicon and Intel Macs with macOS 13 or later.
+
+Perch isn't notarized by Apple, so the first time macOS will say it can't check it. Either right-click
+Perch.app › **Open** › **Open**, or run:
+
+```bash
+xattr -dr com.apple.quarantine /Applications/Perch.app
+```
+
+## Build from source
 
 Needs macOS 13 or later and Apple's Command Line Tools (the script offers to install them).
 
@@ -43,7 +55,12 @@ Needs macOS 13 or later and Apple's Command Line Tools (the script offers to ins
 bash install.sh
 ```
 
-It builds Perch from source, installs it to `/Applications` and opens it. Then allow Perch in
+It builds Perch from source, installs it to `/Applications` and opens it. `bash build.sh --universal`
+only builds the app (Apple Silicon + Intel) into `build/`, as used for releases.
+
+## Permissions
+
+After installing, allow Perch in
 **System Settings › Privacy & Security**:
 
 - **Input Monitoring**: for the language-switch shortcut

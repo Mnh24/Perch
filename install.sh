@@ -3,13 +3,6 @@
 set -e
 cd "$(dirname "$0")"
 
-if ! xcrun -f swiftc >/dev/null 2>&1; then
-  echo "Swift compiler not found. Installing Apple's Command Line Tools..."
-  xcode-select --install || true
-  echo "When that install finishes, run this script again."
-  exit 1
-fi
-
 # Remove the app's old versions: the first background-only one, and the menu bar app when it was called
 # LangSwitch. Its settings and Application Support data are kept; Perch copies them over on first launch.
 launchctl bootout "gui/$(id -u)/com.local.langswitch" 2>/dev/null || true
@@ -20,42 +13,8 @@ tccutil reset ListenEvent com.local.langswitch >/dev/null 2>&1 || true
 tccutil reset Accessibility com.local.langswitch >/dev/null 2>&1 || true
 
 BUILD="$(mktemp -d)"
+bash build.sh "$BUILD"
 APP="$BUILD/Perch.app"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-
-echo "Building Perch..."
-xcrun swiftc -O -target "$(uname -m)-apple-macos13.0" Sources/*.swift -o "$APP/Contents/MacOS/Perch"
-
-echo "Making icon..."
-if xcrun swift makeicon.swift "$BUILD/AppIcon.iconset" 2>/dev/null \
-   && iconutil -c icns "$BUILD/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns" 2>/dev/null; then
-  :
-else
-  echo "(icon skipped)"
-fi
-
-cat > "$APP/Contents/Info.plist" <<EOF
-<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>CFBundleIdentifier</key><string>com.local.perch</string>
-  <key>CFBundleName</key><string>Perch</string>
-  <key>CFBundleDisplayName</key><string>Perch</string>
-  <key>CFBundleExecutable</key><string>Perch</string>
-  <key>CFBundleIconFile</key><string>AppIcon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleShortVersionString</key><string>2.0</string>
-  <key>CFBundleVersion</key><string>2</string>
-  <key>LSMinimumSystemVersion</key><string>13.0</string>
-  <key>LSUIElement</key><true/>
-  <key>NSHighResolutionCapable</key><true/>
-  <key>NSAppleEventsUsageDescription</key><string>Perch uses System Events to switch Dark Mode and auto-hide the Dock.</string>
-</dict>
-</plist>
-EOF
-
-codesign --force --deep --sign - "$APP"
 
 pkill -x Perch 2>/dev/null || true
 sleep 1
