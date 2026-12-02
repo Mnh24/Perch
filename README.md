@@ -20,6 +20,7 @@ stats and everyday tools.
 
 **Windows and screens**
 - Window snapping with the keyboard: halves, maximize, center, restore, move to the other monitor
+- Ctrl + mouse wheel zooms the app you're using in or out, like on Windows (also with Ctrl remapped to ⌘)
 - Display brightness (DDC/CI for external monitors), resolution, Reduce White Point, monitor input switching
 - Night Shift with adjustable warmth
 
@@ -30,7 +31,7 @@ stats and everyday tools.
 - Bluetooth battery levels, network details (router, DNS, public IP on request, ping), speed test
 
 **Quick Tools** (each can be configured or hidden with Edit / right-click)
-- Keep Awake, Dark Mode, Night Shift, Mute Mic, Hide Dock, Hide Desktop Icons, Color Picker, Eject Disks,
+- Keep Awake, Dark Mode, Night Shift, Mute Mic, Hide Dock, Hide Desktop Icons, Ctrl Zoom, Color Picker, Eject Disks,
   Lock, Sleep Screen, Screensaver, Speed Test, Copy Text from screen (OCR), Timer, Empty Trash,
   Clean old Downloads, Flush DNS, Mouse scroll direction
 - World clocks and a quick-notes scratchpad
