@@ -64,7 +64,7 @@ private enum NightShift {
 
 enum ToolKind: String, CaseIterable, Identifiable {
     case keepAwake, darkMode, nightShift, mic, dock, icons, color, eject, lock, sleep, screensaver, speed
-    case snap, appLanguage, fixLayout, snippets, mouseScroll, ocr, timer, trash, downloads, dns
+    case snap, appLanguage, fixLayout, snippets, mouseScroll, ctrlZoom, ocr, timer, trash, downloads, dns
     var id: String { rawValue }
 
     var title: String {
@@ -86,6 +86,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .fixLayout: "Fix Layout"
         case .snippets: "Snippets"
         case .mouseScroll: "Mouse Scroll"
+        case .ctrlZoom: "Ctrl Zoom"
         case .ocr: "Copy Text"
         case .timer: "Timer"
         case .trash: "Empty Trash"
@@ -113,6 +114,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .fixLayout: "character.cursor.ibeam"
         case .snippets: "text.badge.plus"
         case .mouseScroll: "computermouse"
+        case .ctrlZoom: "plus.magnifyingglass"
         case .ocr: "text.viewfinder"
         case .timer: "timer"
         case .trash: "trash"
@@ -140,6 +142,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .fixLayout: "Typed in the wrong language? Select the text and press the shortcut to convert it to the other keyboard layout."
         case .snippets: "Type a short code (like ;date) anywhere and it's replaced with your saved text."
         case .mouseScroll: "Reverses the wheel of a normal mouse (Windows-style scrolling) while the trackpad keeps natural scrolling."
+        case .ctrlZoom: "Hold Ctrl and turn the mouse wheel to zoom the app you're using in or out, like on Windows."
         case .ocr: "Drag over any part of the screen and the text in it is copied, even from pictures and videos."
         case .timer: "A countdown that plays a sound and shows a notification when it ends."
         case .trash: "Deletes everything in the Trash, after asking you first."
@@ -325,6 +328,7 @@ enum ClipStore {
         case .fixLayout: KeyTools.shared.fixLayoutOn.toggle()
         case .snippets: KeyTools.shared.snippetsOn.toggle()
         case .mouseScroll: KeyTools.shared.reverseMouse.toggle()
+        case .ctrlZoom: KeyTools.shared.ctrlZoom.toggle()
         case .ocr: Extras.shared.copyTextFromScreen()
         case .timer: Extras.shared.toggleTimer()
         case .trash: Extras.shared.emptyTrash()
@@ -347,6 +351,7 @@ enum ClipStore {
         case .fixLayout: KeyTools.shared.fixLayoutOn
         case .snippets: KeyTools.shared.snippetsOn
         case .mouseScroll: KeyTools.shared.reverseMouse
+        case .ctrlZoom: KeyTools.shared.ctrlZoom
         case .timer: Extras.shared.timerRunning
         default: false
         }

@@ -38,6 +38,16 @@ enum KeyNames {
     static var option: String { physical(forMac: alt) }
     static var control: String { physical(forMac: ctrl) }
 
+    /// The Mac modifier the physical Ctrl key sends: Command when Ctrl and Win/⌘ are swapped.
+    static var ctrlKeyFlag: CGEventFlags {
+        switch acts(ctrl) & 0xFF {
+        case 0xE3, 0xE7: .maskCommand
+        case 0xE2, 0xE6: .maskAlternate
+        case 0xE1, 0xE5: .maskShift
+        default: .maskControl
+        }
+    }
+
     /// True when the Win key types like ⌥ Option (so Win+V is ⌥V).
     static var winIsOption: Bool { acts(win) == alt }
 }

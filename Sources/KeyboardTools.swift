@@ -55,10 +55,11 @@ struct Snippet: Codable, Identifiable, Equatable {
         didSet { if let data = try? JSONEncoder().encode(snippets) { d.set(data, forKey: "snippets") } }
     }
     @Published var reverseMouse: Bool { didSet { d.set(reverseMouse, forKey: "reverseMouse") } }
+    @Published var ctrlZoom: Bool { didSet { d.set(ctrlZoom, forKey: "ctrlZoom") } }
 
     private init() {
         d.register(defaults: ["snapOn": true, "appLanguageOn": true, "fixLayoutOn": true, "snippetsOn": true,
-                              "reverseMouse": false])
+                              "reverseMouse": false, "ctrlZoom": true])
         snapOn = d.bool(forKey: "snapOn")
         snapKeys = SnapKeys(rawValue: d.string(forKey: "snapKeys") ?? "") ?? .recommended
         appLanguageOn = d.bool(forKey: "appLanguageOn")
@@ -66,6 +67,7 @@ struct Snippet: Codable, Identifiable, Equatable {
         fixLayoutOn = d.bool(forKey: "fixLayoutOn")
         snippetsOn = d.bool(forKey: "snippetsOn")
         reverseMouse = d.bool(forKey: "reverseMouse")
+        ctrlZoom = d.bool(forKey: "ctrlZoom")
         if let data = d.data(forKey: "snippets"), let s = try? JSONDecoder().decode([Snippet].self, from: data) {
             snippets = s
         } else {
@@ -186,6 +188,40 @@ struct Snippet: Codable, Identifiable, Equatable {
         }
         return false
     }
+
+    // MARK: Ctrl + scroll zoom
+
+    private var zoomAccum = 0.0        // trackpad points scrolled since the last zoom step
+    private var lastZoom = Date.distantPast
+
+    /// Windows-style zoom: Ctrl + wheel sends ⌘+ / ⌘− to the app in front. Returns true to swallow the scroll.
+    fileprivate func handleZoomScroll(_ event: CGEvent) -> Bool {
+        guard ctrlZoom else { return false }
+        let mods = event.flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift])
+        // The physical Ctrl key, whatever Mac modifier it's remapped to (often ⌘ on Windows keyboards).
+        guard mods == KeyNames.ctrlKeyFlag else { return false }
+        // Undo natural scrolling so "wheel away from you" is always zoom in, like on Windows.
+        let inverted = NSEvent(cgEvent: event)?.isDirectionInvertedFromDevice ?? false
+        let sign: Double = inverted ? -1 : 1
+        let now = Date()
+        var step = 0
+        if event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0 {
+            // Mouse wheel: one step per notch; the short gap stops free-spinning wheels racing ahead.
+            let delta = Double(event.getIntegerValueField(.scrollWheelEventDeltaAxis1)) * sign
+            if delta != 0, now.timeIntervalSince(lastZoom) > 0.05 { step = delta > 0 ? 1 : -1 }
+        } else {
+            // Trackpad / Magic Mouse: ignore the coasting after the fingers lift, step every 40 points.
+            if event.getIntegerValueField(.scrollWheelEventMomentumPhase) != 0 { return true }
+            if event.getIntegerValueField(.scrollWheelEventScrollPhase) == 1 { zoomAccum = 0 }   // gesture began
+            zoomAccum += event.getDoubleValueField(.scrollWheelEventPointDeltaAxis1) * sign
+            if abs(zoomAccum) >= 40 { step = zoomAccum > 0 ? 1 : -1; zoomAccum = 0 }
+        }
+        if step != 0 {
+            lastZoom = now
+            Typist.shortcut(CGKeyCode(step > 0 ? kVK_ANSI_Equal : kVK_ANSI_Minus), flags: .maskCommand)
+        }
+        return true
+    }
 }
 
 private var keyToolsTap: CFMachPort?
@@ -197,6 +233,7 @@ private let keyToolsCallback: CGEventTapCallBack = { _, type, event, _ in
     case .leftMouseDown:
         Task { @MainActor in KeyTools.shared.typed = "" }
     case .scrollWheel:
+        if MainActor.assumeIsolated({ KeyTools.shared.handleZoomScroll(event) }) { return nil }
         // Mouse wheels send line-based (non-continuous) events; trackpads and Magic Mouse are continuous.
         if event.getIntegerValueField(.scrollWheelEventIsContinuous) == 0,
            MainActor.assumeIsolated({ KeyTools.shared.reverseMouse }) {
@@ -241,6 +278,9 @@ enum Typist {
             e.post(tap: .cghidEventTap)
         }
     }
+
+    /// Presses a keyboard shortcut, e.g. ⌘= for zoom in.
+    static func shortcut(_ code: CGKeyCode, flags: CGEventFlags) { post(code, flags: flags) }
 
     static func backspace(_ n: Int) { for _ in 0..<max(n, 0) { post(CGKeyCode(kVK_Delete)) } }
 

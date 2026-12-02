@@ -279,6 +279,10 @@ struct ToolSettings: View {
             needsAccessibility
             Text("Turn this on if your mouse wheel scrolls the \"wrong\" way. Only the mouse wheel changes; trackpad and Magic Mouse stay as they are.")
                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        case .ctrlZoom:
+            needsAccessibility
+            Text("Ctrl + wheel up zooms in, wheel down zooms out (it presses ⌘+ / ⌘− for you), in Safari, Chrome, VS Code, Finder, Preview and most apps. ⌘0 resets the zoom in most apps.")
+                .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         case .ocr:
             Text("macOS will ask once to allow Screen Recording for Perch.")
                 .font(.system(size: 11)).foregroundStyle(.secondary)
