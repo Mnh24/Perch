@@ -64,7 +64,7 @@ private enum NightShift {
 
 enum ToolKind: String, CaseIterable, Identifiable {
     case keepAwake, darkMode, nightShift, mic, dock, icons, color, eject, lock, sleep, screensaver, speed
-    case snap, appLanguage, fixLayout, snippets, mouseScroll, ctrlZoom, ocr, timer, trash, downloads, dns
+    case snap, appLanguage, fixLayout, snippets, mouseScroll, ctrlZoom, terminalKeys, ocr, timer, trash, downloads, dns
     var id: String { rawValue }
 
     var title: String {
@@ -87,6 +87,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .snippets: "Snippets"
         case .mouseScroll: "Mouse Scroll"
         case .ctrlZoom: "Ctrl Zoom"
+        case .terminalKeys: "Terminal Ctrl"
         case .ocr: "Copy Text"
         case .timer: "Timer"
         case .trash: "Empty Trash"
@@ -115,6 +116,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .snippets: "text.badge.plus"
         case .mouseScroll: "computermouse"
         case .ctrlZoom: "plus.magnifyingglass"
+        case .terminalKeys: "terminal"
         case .ocr: "text.viewfinder"
         case .timer: "timer"
         case .trash: "trash"
@@ -143,6 +145,7 @@ enum ToolKind: String, CaseIterable, Identifiable {
         case .snippets: "Type a short code (like ;date) anywhere and it's replaced with your saved text."
         case .mouseScroll: "Reverses the wheel of a normal mouse (Windows-style scrolling) while the trackpad keeps natural scrolling."
         case .ctrlZoom: "Hold Ctrl and turn the mouse wheel to zoom the app you're using in or out, like on Windows."
+        case .terminalKeys: "In Terminal, iTerm, other terminals and the terminals inside Claude, VS Code and Cursor, Ctrl works like on Linux and Windows: Ctrl+C stops a command, Ctrl+D, Ctrl+R and the rest work too. Copy with Ctrl+Shift+C."
         case .ocr: "Drag over any part of the screen and the text in it is copied, even from pictures and videos."
         case .timer: "A countdown that plays a sound and shows a notification when it ends."
         case .trash: "Deletes everything in the Trash, after asking you first."
@@ -329,6 +332,7 @@ enum ClipStore {
         case .snippets: KeyTools.shared.snippetsOn.toggle()
         case .mouseScroll: KeyTools.shared.reverseMouse.toggle()
         case .ctrlZoom: KeyTools.shared.ctrlZoom.toggle()
+        case .terminalKeys: KeyTools.shared.terminalKeys.toggle()
         case .ocr: Extras.shared.copyTextFromScreen()
         case .timer: Extras.shared.toggleTimer()
         case .trash: Extras.shared.emptyTrash()
@@ -352,6 +356,7 @@ enum ClipStore {
         case .snippets: KeyTools.shared.snippetsOn
         case .mouseScroll: KeyTools.shared.reverseMouse
         case .ctrlZoom: KeyTools.shared.ctrlZoom
+        case .terminalKeys: KeyTools.shared.terminalKeys
         case .timer: Extras.shared.timerRunning
         default: false
         }

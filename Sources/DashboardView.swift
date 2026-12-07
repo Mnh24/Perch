@@ -283,6 +283,15 @@ struct ToolSettings: View {
             needsAccessibility
             Text("Ctrl + wheel up zooms in, wheel down zooms out (it presses ⌘+ / ⌘− for you), in Safari, Chrome, VS Code, Finder, Preview and most apps. ⌘0 resets the zoom in most apps.")
                 .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+        case .terminalKeys:
+            needsAccessibility
+            if KeyNames.ctrlKeyFlag == .maskCommand {
+                Text("In terminals (also the ones inside Claude, VS Code and Cursor): Ctrl+C stops a command, and Ctrl+D, Z, L, R, A, E, U, W, K… send real Control keys. Ctrl+V pastes. The terminal's own shortcuts move to Ctrl+Shift: Ctrl+Shift+C copies, Ctrl+Shift+T new tab, Ctrl+Shift+W close tab, Ctrl+Shift+F find.")
+                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            } else {
+                Text("Not needed: your Ctrl key isn't swapped with ⌘, so it already works in terminals.")
+                    .font(.system(size: 11)).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
+            }
         case .ocr:
             Text("macOS will ask once to allow Screen Recording for Perch.")
                 .font(.system(size: 11)).foregroundStyle(.secondary)

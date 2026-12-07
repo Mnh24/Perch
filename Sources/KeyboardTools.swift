@@ -56,10 +56,15 @@ struct Snippet: Codable, Identifiable, Equatable {
     }
     @Published var reverseMouse: Bool { didSet { d.set(reverseMouse, forKey: "reverseMouse") } }
     @Published var ctrlZoom: Bool { didSet { d.set(ctrlZoom, forKey: "ctrlZoom") } }
+    @Published var terminalKeys: Bool { didSet { d.set(terminalKeys, forKey: "terminalKeys") } }
+    /// True while a terminal app (TerminalKeys.bundles) is in front.
+    fileprivate var terminalInFront = false
+    /// The app in front when it has a built-in terminal (TerminalKeys.hosts), else nil.
+    fileprivate var terminalHostPid: pid_t?
 
     private init() {
         d.register(defaults: ["snapOn": true, "appLanguageOn": true, "fixLayoutOn": true, "snippetsOn": true,
-                              "reverseMouse": false, "ctrlZoom": true])
+                              "reverseMouse": false, "ctrlZoom": true, "terminalKeys": true])
         snapOn = d.bool(forKey: "snapOn")
         snapKeys = SnapKeys(rawValue: d.string(forKey: "snapKeys") ?? "") ?? .recommended
         appLanguageOn = d.bool(forKey: "appLanguageOn")
@@ -68,6 +73,7 @@ struct Snippet: Codable, Identifiable, Equatable {
         snippetsOn = d.bool(forKey: "snippetsOn")
         reverseMouse = d.bool(forKey: "reverseMouse")
         ctrlZoom = d.bool(forKey: "ctrlZoom")
+        terminalKeys = d.bool(forKey: "terminalKeys")
         if let data = d.data(forKey: "snippets"), let s = try? JSONDecoder().decode([Snippet].self, from: data) {
             snippets = s
         } else {
@@ -81,9 +87,14 @@ struct Snippet: Codable, Identifiable, Equatable {
         NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didActivateApplicationNotification,
                                                           object: nil, queue: .main) { n in
             let app = n.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
-            let bundle = app?.bundleIdentifier
-            Task { @MainActor in KeyTools.shared.appActivated(bundle) }
+            let bundle = app?.bundleIdentifier, pid = app?.processIdentifier
+            Task { @MainActor in
+                KeyTools.shared.frontChanged(bundle, pid: pid)
+                KeyTools.shared.appActivated(bundle)
+            }
         }
+        let front = NSWorkspace.shared.frontmostApplication
+        frontChanged(front?.bundleIdentifier, pid: front?.processIdentifier)
         ensureTap()
     }
 
@@ -91,6 +102,12 @@ struct Snippet: Codable, Identifiable, Equatable {
 
     private var lastApp: String?
     private var switchingForApp = false
+
+    private func frontChanged(_ bundle: String?, pid: pid_t?) {
+        terminalInFront = TerminalKeys.bundles.contains(bundle ?? "")
+        terminalHostPid = TerminalKeys.hosts.contains(bundle ?? "") ? pid : nil
+        if let p = terminalHostPid, terminalKeys, AXIsProcessTrusted() { TerminalKeys.exposeAccessibility(pid: p) }
+    }
 
     private func appActivated(_ bundle: String?) {
         guard let bundle, bundle != Bundle.main.bundleIdentifier else { return }
@@ -248,6 +265,23 @@ private let keyToolsCallback: CGEventTapCallBack = { _, type, event, _ in
     case .keyDown:
         if event.getIntegerValueField(.eventSourceUserData) == Typist.marker { break }   // our own typing
         let code = event.getIntegerValueField(.keyboardEventKeycode)
+        // In a terminal, the physical Ctrl key (remapped to ⌘) sends a real Control again.
+        let remap = MainActor.assumeIsolated { () -> TerminalKeys.Remap? in
+            let k = KeyTools.shared
+            guard k.terminalKeys, k.terminalInFront || k.terminalHostPid != nil,
+                  let r = TerminalKeys.remap(code: Int(code),
+                                             mods: event.flags.intersection([.maskCommand, .maskAlternate, .maskControl, .maskShift]),
+                                             ctrlFlag: KeyNames.ctrlKeyFlag, keepCmdShiftV: ClipHotKey.shortcut == .cmdShiftV)
+            else { return nil }
+            // In Claude / VS Code / Cursor, only while their terminal has focus.
+            if let pid = k.terminalHostPid, !TerminalKeys.terminalFocused(pid: pid) { return nil }
+            return r
+        }
+        if let remap {
+            TerminalKeys.apply(remap, to: event)
+            Task { @MainActor in KeyTools.shared.typed = "" }
+            break
+        }
         var len = 0
         var buf = [UniChar](repeating: 0, count: 8)
         event.keyboardGetUnicodeString(maxStringLength: 8, actualStringLength: &len, unicodeString: &buf)

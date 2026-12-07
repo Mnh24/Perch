@@ -142,6 +142,9 @@ enum ClipHotKey {
         CGEvent.tapEnable(tap: t, enable: true)
     }
 
+    /// The clipboard history shortcut in use.
+    static var shortcut: ClipShortcut { clipTapShortcut }
+
     static func register(_ shortcut: ClipShortcut) {
         clipTapShortcut = shortcut
         ensureTap()

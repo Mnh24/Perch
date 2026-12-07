@@ -11,6 +11,8 @@ stats and everyday tools.
 - Language per app: remembers the language you use in each app and switches back to it
 - Fix Layout (⌥⌘T): converts text typed in the wrong layout, e.g. English keys → Kurdish
 - Text snippets: type a short code like `;date` and it expands anywhere
+- Terminal Ctrl: with Ctrl swapped to ⌘, Ctrl+C stops a command in Terminal, iTerm, Ghostty, Warp and other
+  terminals (and the terminals inside Claude, VS Code and Cursor), and Ctrl+D/Z/L/R/A/E/U/W/K work too; copy with Ctrl+Shift+C, Ctrl+V still pastes
 
 **Clipboard**
 - Win + V style clipboard history (default ⌥V when the Win key acts as Option, otherwise ⌘⇧V)
@@ -31,7 +33,7 @@ stats and everyday tools.
 - Bluetooth battery levels, network details (router, DNS, public IP on request, ping), speed test
 
 **Quick Tools** (each can be configured or hidden with Edit / right-click)
-- Keep Awake, Dark Mode, Night Shift, Mute Mic, Hide Dock, Hide Desktop Icons, Ctrl Zoom, Color Picker, Eject Disks,
+- Keep Awake, Dark Mode, Night Shift, Mute Mic, Hide Dock, Hide Desktop Icons, Ctrl Zoom, Terminal Ctrl, Color Picker, Eject Disks,
   Lock, Sleep Screen, Screensaver, Speed Test, Copy Text from screen (OCR), Timer, Empty Trash,
   Clean old Downloads, Flush DNS, Mouse scroll direction
 - World clocks and a quick-notes scratchpad
