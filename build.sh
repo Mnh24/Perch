@@ -5,8 +5,8 @@
 set -e
 cd "$(dirname "$0")"
 
-VERSION="2.1"
-BUILD_NUMBER="3"
+VERSION="2.2"
+BUILD_NUMBER="4"
 
 UNIVERSAL=0
 OUT="build"
