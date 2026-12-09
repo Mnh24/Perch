@@ -1,0 +1,78 @@
+name: Windows build
+
+on:
+  push:
+    branches: [windows-port, main]
+    paths:
+      - "windows/**"
+      - ".github/workflows/windows.yml"
+    tags: ["win-v*"]
+  pull_request:
+    paths:
+      - "windows/**"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Version
+        id: version
+        run: |
+          $v = ([xml](Get-Content windows/Perch/Perch.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ("${{ github.ref_type }}" -eq "tag") { $v = "${{ github.ref_name }}".Substring(5) }
+          "version=$v" >> $env:GITHUB_OUTPUT
+
+      - name: Build (framework-dependent, needs the .NET 8 Desktop Runtime)
+        run: >
+          dotnet publish windows/Perch/Perch.csproj -c Release -r win-x64 --self-contained false
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true
+          -o out/small
+
+      - name: Build (self-contained, runs anywhere)
+        run: >
+          dotnet publish windows/Perch/Perch.csproj -c Release -r win-x64 --self-contained true
+          -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true
+          -o out/full
+
+      - name: Package
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Remove-Item out/small/*.pdb, out/full/*.pdb -ErrorAction SilentlyContinue
+          Compress-Archive -Path out/full/* -DestinationPath "dist/Perch-$v-windows-x64.zip"
+          Compress-Archive -Path out/small/* -DestinationPath "dist/Perch-$v-windows-x64-small.zip"
+          Get-ChildItem dist, out/full, out/small | Format-Table Name, Length
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Perch-windows-x64
+          path: dist/*.zip
+
+      - name: Release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $v = "${{ steps.version.outputs.version }}"
+          $notes = @"
+          Perch for Windows $v.
+
+          - **Perch-$v-windows-x64.zip**: unzip and run ``Perch.exe``. Works on any 64-bit Windows 10 or 11.
+          - **Perch-$v-windows-x64-small.zip**: much smaller, but needs the [.NET 8 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/8.0) installed.
+
+          Windows SmartScreen may warn that the app is unrecognised (it isn't code-signed): choose **More info › Run anyway**.
+          "@
+          gh release create "${{ github.ref_name }}" dist/*.zip --title "Perch for Windows $v" --notes $notes --target "${{ github.sha }}"

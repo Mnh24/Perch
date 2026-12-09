@@ -4,3 +4,6 @@ build/
 .build/
 *.iconset/
 *.icns
+windows/**/bin/
+windows/**/obj/
+windows/out/
