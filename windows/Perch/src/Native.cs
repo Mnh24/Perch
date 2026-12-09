@@ -6,7 +6,7 @@ using System.Text;
 
 namespace Perch
 {
-    internal static class Native
+    public static class Native
     {
         // ---------- Messages and constants ----------
         public const int WM_INPUTLANGCHANGEREQUEST = 0x0050;

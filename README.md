@@ -3,6 +3,8 @@
 A menu bar toolbox for macOS. Click the language code in the menu bar to open a dashboard of live system
 stats and everyday tools.
 
+**On Windows?** See [Perch for Windows](windows/README.md).
+
 ## What's inside
 
 **Keyboard**
