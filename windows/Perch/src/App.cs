@@ -66,7 +66,7 @@ namespace Perch
             Langs.Refresh();
             KeyTools.Start();
             Hooks.Start();
-            Clip.Start();
+            ClipHistory.Start();
             Stats.Start();
             Displays.Refresh();
             Displays.ApplyGamma();

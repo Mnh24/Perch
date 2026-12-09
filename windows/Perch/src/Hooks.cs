@@ -136,7 +136,7 @@ namespace Perch
         static bool HandleKeyDown(int vk, uint scan)
         {
             var mods = Mods();
-            if (Clip.HotKeyMatches(vk, mods))
+            if (ClipHistory.HotKeyMatches(vk, mods))
             {
                 MaskModifierRelease(mods);
                 Application.Current?.Dispatcher.BeginInvoke(new Action(() => ClipPopup.Toggle()));

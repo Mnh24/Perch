@@ -136,21 +136,21 @@ namespace Perch
             }) { Width = 200 };
             var tools = Group("Tools", Labeled("Reduce White Point strength", Ui.H(6, whiteSlider, whitePct)));
 
-            var shortcutLabel = Clip.Shortcuts.FirstOrDefault(s => s.id == p.ClipShortcut).label ?? "Alt + V";
+            var shortcutLabel = ClipHistory.Shortcuts.FirstOrDefault(s => s.id == p.ClipShortcut).label ?? "Alt + V";
             var shortcutButton = new FlatButton(shortcutLabel + "  ▾", null);
-            shortcutButton.Click += () => Ui.ShowMenu(shortcutButton, Clip.Shortcuts.Select(s => (s.label, s.id == p.ClipShortcut,
-                (Action)(() => { p.ClipShortcut = s.id; Prefs.Save(); Clip.SettingsChanged(); Build(); }))));
+            shortcutButton.Click += () => Ui.ShowMenu(shortcutButton, ClipHistory.Shortcuts.Select(s => (s.label, s.id == p.ClipShortcut,
+                (Action)(() => { p.ClipShortcut = s.id; Prefs.Save(); ClipHistory.SettingsChanged(); Build(); }))));
             int[] limits = { 25, 50, 100, 200 };
             var clip = Group("Clipboard History",
                 Toggle("Keep clipboard history (text and images; items that password managers mark as private are skipped)", p.ClipboardOn,
-                    on => { p.ClipboardOn = on; Prefs.Save(); Clip.SettingsChanged(); }),
+                    on => { p.ClipboardOn = on; Prefs.Save(); ClipHistory.SettingsChanged(); }),
                 Labeled("Open history with", shortcutButton),
                 Ui.Wrap("Win + V is Windows' own clipboard history; choosing it here replaces that with Perch's."),
-                Toggle("Remember history after restarting the PC", p.ClipRemember, on => { p.ClipRemember = on; Prefs.Save(); Clip.SettingsChanged(); }),
-                Toggle("Add screenshots too (Win + PrtScn files and Win + Shift + S snips)", p.ClipScreenshots, on => { p.ClipScreenshots = on; Prefs.Save(); Clip.SettingsChanged(); }),
+                Toggle("Remember history after restarting the PC", p.ClipRemember, on => { p.ClipRemember = on; Prefs.Save(); ClipHistory.SettingsChanged(); }),
+                Toggle("Add screenshots too (Win + PrtScn files and Win + Shift + S snips)", p.ClipScreenshots, on => { p.ClipScreenshots = on; Prefs.Save(); ClipHistory.SettingsChanged(); }),
                 Toggle("Type the picked item into the app you're using", p.ClipAutoPaste, on => { p.ClipAutoPaste = on; Prefs.Save(); }),
                 Labeled("Items to keep", new Segmented(limits.Select(x => x.ToString()).ToArray(), Math.Max(0, Array.IndexOf(limits, p.ClipLimit)),
-                    i => { p.ClipLimit = limits[i]; Prefs.Save(); Clip.SettingsChanged(); })));
+                    i => { p.ClipLimit = limits[i]; Prefs.Save(); ClipHistory.SettingsChanged(); })));
 
             var footer = Ui.Row(new UIElement[] { Ui.Small("Tip: press both keys together, then let go.") },
                 new UIElement[] { new FlatButton("Quit Perch", Program.Quit) });

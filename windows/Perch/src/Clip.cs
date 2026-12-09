@@ -32,7 +32,7 @@ namespace Perch
         public bool IsImage => ImageFile != null;
     }
 
-    public static class Clip
+    public static class ClipHistory
     {
         public static List<ClipItem> Items = new List<ClipItem>();
         public static event Action Changed;
@@ -375,7 +375,7 @@ namespace Perch
             list = new StackPanel();
             scroll = new ScrollViewer { Content = list, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, Focusable = false };
 
-            var clear = new FlatButton("Clear all", () => { Clip.Clear(); Rebuild(); }, style: "plain") { ToolTip = "Removes everything except pinned items" };
+            var clear = new FlatButton("Clear all", () => { ClipHistory.Clear(); Rebuild(); }, style: "plain") { ToolTip = "Removes everything except pinned items" };
             var header = Ui.Row(new UIElement[] { Ui.Icon(Glyph.Clipboard, 14, Theme.Accent), Ui.T("Clipboard History", 14, FontWeights.Bold) },
                 new UIElement[] { clear });
             var hint = Ui.T("↑↓ choose · Enter paste · Ctrl+1–9 quick paste · Esc close", 10, null, Theme.Tertiary);
@@ -402,8 +402,8 @@ namespace Perch
             Closing += (s, e) => closing = true;
             Deactivated += (s, e) => { if (IsVisible && !closing) Close(); };
             SourceInitialized += (s, e) => { Theme.StyleWindow(this); Interop.MakeToolWindow(this, noActivate: false); };
-            Clip.Changed += Rebuild;
-            Closed += (s, e) => { Clip.Changed -= Rebuild; if (instance == this) instance = null; };
+            ClipHistory.Changed += Rebuild;
+            Closed += (s, e) => { ClipHistory.Changed -= Rebuild; if (instance == this) instance = null; };
         }
 
         void Open()
@@ -442,7 +442,7 @@ namespace Perch
         void Rebuild()
         {
             string q = search.Text.Trim();
-            visible = Clip.Items
+            visible = ClipHistory.Items
                 .Where(i => q.Length == 0 || (i.IsImage ? (i.Label ?? "") : i.Text).IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0
                     || (i.App ?? "").IndexOf(q, StringComparison.CurrentCultureIgnoreCase) >= 0)
                 .OrderByDescending(i => i.Pinned).ThenByDescending(i => i.Date).ToList();
@@ -483,7 +483,7 @@ namespace Perch
             var content = new StackPanel();
             if (item.IsImage)
             {
-                var img = Clip.LoadImage(item.ImageFile, 140);
+                var img = ClipHistory.LoadImage(item.ImageFile, 140);
                 var h = new StackPanel { Orientation = Orientation.Horizontal };
                 if (img != null)
                 {
@@ -511,8 +511,8 @@ namespace Perch
             metaText.Margin = new Thickness(0, 3, 0, 0);
             content.Children.Add(metaText);
 
-            var pin = new FlatButton(null, () => { Clip.TogglePin(item); }, Glyph.Pin, "plain") { ToolTip = item.Pinned ? "Unpin" : "Pin" };
-            var del = new FlatButton(null, () => { Clip.Remove(item); }, Glyph.Cancel, "plain") { ToolTip = "Remove" };
+            var pin = new FlatButton(null, () => { ClipHistory.TogglePin(item); }, Glyph.Pin, "plain") { ToolTip = item.Pinned ? "Unpin" : "Pin" };
+            var del = new FlatButton(null, () => { ClipHistory.Remove(item); }, Glyph.Cancel, "plain") { ToolTip = "Remove" };
             var buttons = new StackPanel { VerticalAlignment = VerticalAlignment.Top, Visibility = Visibility.Hidden };
             buttons.Children.Add(pin);
             buttons.Children.Add(del);
@@ -579,7 +579,7 @@ namespace Perch
 
         void Paste(ClipItem item)
         {
-            Clip.Copy(item);
+            ClipHistory.Copy(item);
             IntPtr target = previousWindow;
             Close();
             if (!Prefs.Current.ClipAutoPaste || target == IntPtr.Zero) return;

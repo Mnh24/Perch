@@ -384,19 +384,19 @@ namespace Perch
                 else saved = Clipboard.GetDataObject();
             }
             catch { }
-            uint before = Clip.Sequence();
-            Clip.Suppress(1.5);
+            uint before = ClipHistory.Sequence();
+            ClipHistory.Suppress(1.5);
             Typist.Ctrl(0x43);
             var t = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(220) };
             t.Tick += (s, e) =>
             {
                 t.Stop();
                 string text = null;
-                try { if (Clip.Sequence() != before && Clipboard.ContainsText()) text = Clipboard.GetText(); } catch { }
+                try { if (ClipHistory.Sequence() != before && Clipboard.ContainsText()) text = Clipboard.GetText(); } catch { }
                 if (string.IsNullOrEmpty(text)) { Hud.Show("⌨", "Select the text first"); return; }
                 var r = Convert(text);
                 if (r == null) { Hud.Show("⌨", "Needs two keyboard layouts"); return; }
-                Clip.Suppress(1.5);
+                ClipHistory.Suppress(1.5);
                 try { Clipboard.SetText(r.Value.text); } catch { }
                 Typist.Ctrl(0x56);
                 Langs.Select(r.Value.lang, true);
@@ -404,7 +404,7 @@ namespace Perch
                 restore.Tick += (s2, e2) =>
                 {
                     restore.Stop();
-                    Clip.Suppress(1.0);
+                    ClipHistory.Suppress(1.0);
                     try
                     {
                         if (savedText != null) Clipboard.SetText(savedText);

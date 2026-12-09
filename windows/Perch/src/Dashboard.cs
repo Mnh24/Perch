@@ -79,7 +79,7 @@ namespace Perch
             Langs.Changed += () => { if (IsVisible) UpdateKeyboard(); };
             Tools.Changed += () => Schedule("tools", BuildTools);
             KeyTools.Changed += () => Schedule("tools", BuildTools);
-            Clip.Changed += () => Schedule("clip", BuildClipboard);
+            ClipHistory.Changed += () => Schedule("clip", BuildClipboard);
             Extras.Changed += () => { Schedule("clocks", BuildClocks); Schedule("net", BuildNetwork); Schedule("bt", BuildBluetooth); };
             ClaudeUsage.Changed += () => Schedule("claude", BuildClaude);
             Displays.Changed += () => Schedule("displays", BuildDisplays);
@@ -203,8 +203,8 @@ namespace Perch
                 Tools.NotifyChanged();
             }, style: "plain") { ToolTip = "Change tool settings and choose which tools to show" };
 
-            clipSwitch = new Switch(Prefs.Current.ClipboardOn, on => { Prefs.Current.ClipboardOn = on; Prefs.Save(); Clip.SettingsChanged(); }) { ToolTip = "Keep clipboard history" };
-            clipShortcutButton = new FlatButton(Clip.ShortcutLabel, () => CloseThen(ClipPopup.Show_), style: "plain") { ToolTip = "Open clipboard history" };
+            clipSwitch = new Switch(Prefs.Current.ClipboardOn, on => { Prefs.Current.ClipboardOn = on; Prefs.Save(); ClipHistory.SettingsChanged(); }) { ToolTip = "Keep clipboard history" };
+            clipShortcutButton = new FlatButton(ClipHistory.ShortcutLabel, () => CloseThen(ClipPopup.Show_), style: "plain") { ToolTip = "Open clipboard history" };
 
             notesBox = Ui.Field(Extras.Notes, "Jot something down… (saved automatically)", true);
             notesBox.Height = 74;
@@ -613,14 +613,14 @@ namespace Perch
         {
             var p = Prefs.Current;
             clipSwitch.IsOn = p.ClipboardOn;
-            clipShortcutButton.Text = Clip.ShortcutLabel;
+            clipShortcutButton.Text = ClipHistory.ShortcutLabel;
             clipShortcutButton.Visibility = p.ClipboardOn && p.ClipShortcut != "off" ? Visibility.Visible : Visibility.Collapsed;
             var v = new StackPanel();
             if (!p.ClipboardOn) v.Children.Add(Ui.Small("History is off"));
-            else if (Clip.Items.Count == 0) v.Children.Add(Ui.Wrap($"Copied text and screenshots appear here. Press {Clip.ShortcutLabel} anywhere to paste from history."));
+            else if (ClipHistory.Items.Count == 0) v.Children.Add(Ui.Wrap($"Copied text and screenshots appear here. Press {ClipHistory.ShortcutLabel} anywhere to paste from history."));
             else
             {
-                foreach (var c in Clip.Items.OrderByDescending(i => i.Pinned).ThenByDescending(i => i.Date).Take(5))
+                foreach (var c in ClipHistory.Items.OrderByDescending(i => i.Pinned).ThenByDescending(i => i.Date).Take(5))
                 {
                     var item = c;
                     var h = new DockPanel();
@@ -631,7 +631,7 @@ namespace Perch
                     if (c.Pinned) left.Children.Add(new TextBlock { Text = Glyph.Pin, FontFamily = Theme.IconFont, FontSize = 9, Foreground = Theme.Secondary, Margin = new Thickness(0, 0, 5, 0), VerticalAlignment = VerticalAlignment.Center });
                     if (c.IsImage)
                     {
-                        var img = Clip.LoadImage(c.ImageFile, 40);
+                        var img = ClipHistory.LoadImage(c.ImageFile, 40);
                         if (img != null) left.Children.Add(new Border { CornerRadius = new CornerRadius(3), ClipToBounds = true, Margin = new Thickness(0, 0, 6, 0), Child = new Image { Source = img, Width = 28, Height = 16, Stretch = Stretch.UniformToFill } });
                     }
                     var text = Ui.T(c.IsImage ? c.Label : c.Text.Replace("\r", " ").Replace("\n", " ").Trim(), 12);
@@ -644,11 +644,11 @@ namespace Perch
                         Margin = new Thickness(0, 0, 0, 2), Cursor = Cursors.Hand,
                         ToolTip = c.IsImage ? c.Label : (c.Text.Length > 400 ? c.Text.Substring(0, 400) + "…" : c.Text),
                     };
-                    row.MouseLeftButtonUp += (s, e) => { Clip.Copy(item); Hud.Show("📋", "Copied"); };
+                    row.MouseLeftButtonUp += (s, e) => { ClipHistory.Copy(item); Hud.Show("📋", "Copied"); };
                     v.Children.Add(row);
                 }
-                var footer = Ui.Row(new UIElement[] { Ui.Small($"{Clip.Items.Count} saved · press {Clip.ShortcutLabel} to open all") },
-                    new UIElement[] { new FlatButton("Clear", Clip.Clear, style: "plain") });
+                var footer = Ui.Row(new UIElement[] { Ui.Small($"{ClipHistory.Items.Count} saved · press {ClipHistory.ShortcutLabel} to open all") },
+                    new UIElement[] { new FlatButton("Clear", ClipHistory.Clear, style: "plain") });
                 footer.Margin = new Thickness(0, 2, 0, 0);
                 v.Children.Add(footer);
             }

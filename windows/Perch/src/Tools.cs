@@ -417,7 +417,7 @@ namespace Perch
                 case "wpf": text = $"Color.FromRgb({c.R}, {c.G}, {c.B})"; break;
                 default: text = hex; break;
             }
-            Clip.Suppress(1.0);
+            ClipHistory.Suppress(1.0);
             try { Clipboard.SetText(text); } catch { }
             LastColor = hex;
             Hud.Show("●", text + " copied");
