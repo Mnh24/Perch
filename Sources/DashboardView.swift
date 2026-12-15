@@ -882,8 +882,9 @@ struct DashboardView: View {
                         HStack(spacing: 8) {
                             Color.clear.frame(width: 11, height: 1)
                             Text("Strength").font(.system(size: 11)).foregroundStyle(.secondary)
-                            Slider(value: $d.whitePointStrength, in: 0.1...0.6).controlSize(.small)
-                            Text("\(Int(d.whitePointStrength * 100))%").font(.system(size: 11).monospacedDigit())
+                            Slider(value: Binding(get: { s.whiteStrength }, set: { d.setWhiteStrength(s.id, $0) }), in: 0.1...0.6)
+                                .controlSize(.small)
+                            Text("\(Int(s.whiteStrength * 100))%").font(.system(size: 11).monospacedDigit())
                                 .foregroundStyle(.secondary).frame(width: 34, alignment: .trailing)
                         }
                     }

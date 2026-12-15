@@ -50,13 +50,6 @@ import CoreAudio
 
     // Displays
     @Published var displays: [DisplayState] = []
-    @Published var whitePointStrength: Double = UserDefaults.standard.object(forKey: "whitePointStrength") as? Double ?? 0.25 {
-        didSet {
-            UserDefaults.standard.set(whitePointStrength, forKey: "whitePointStrength")
-            Displays.applyWhitePoints(displays, strength: whitePointStrength, reset: false)
-        }
-    }
-
     // Audio
     @Published var outputs: [AudioDevice] = []
     @Published var outputID: AudioObjectID = 0
@@ -165,11 +158,13 @@ import CoreAudio
             }
         }
         for i in list.indices {
-            list[i].reduceWhite = UserDefaults.standard.bool(forKey: "whitepoint-\(list[i].name)")
+            let k = list[i].key
+            list[i].reduceWhite = UserDefaults.standard.bool(forKey: "whitepoint-\(k)")
+            list[i].whiteStrength = UserDefaults.standard.object(forKey: "whitepointStrength-\(k)") as? Double ?? 0.25
         }
         displays = list
         if list.contains(where: \.reduceWhite) {
-            Displays.applyWhitePoints(list, strength: whitePointStrength, reset: false)
+            Displays.applyWhitePoints(list, reset: false)
         }
         for d in list where !d.builtin && !d.brightnessKnown {
             let id = d.id
@@ -188,7 +183,7 @@ import CoreAudio
         displays[i].canBrightness = link != nil
         displays[i].canInput = link != nil
         displays[i].input = input
-        let saved = UserDefaults.standard.object(forKey: "brightness-\(displays[i].name)") as? Double
+        let saved = UserDefaults.standard.object(forKey: "brightness-\(displays[i].key)") as? Double
         if let value {
             displays[i].maxValue = value.max
             displays[i].brightness = Double(value.current) / Double(value.max)
@@ -205,7 +200,7 @@ import CoreAudio
             Displays.setBuiltinBrightness(v, id)
         } else if let link = ddc[id] {
             link.write(0x10, Int((v * Double(displays[i].maxValue)).rounded()))
-            UserDefaults.standard.set(v, forKey: "brightness-\(displays[i].name)")
+            UserDefaults.standard.set(v, forKey: "brightness-\(displays[i].key)")
         }
     }
 
@@ -227,8 +222,15 @@ import CoreAudio
     func setReduceWhite(_ id: CGDirectDisplayID, _ on: Bool) {
         guard let i = displays.firstIndex(where: { $0.id == id }) else { return }
         displays[i].reduceWhite = on
-        UserDefaults.standard.set(on, forKey: "whitepoint-\(displays[i].name)")
-        Displays.applyWhitePoints(displays, strength: whitePointStrength, reset: !on)
+        UserDefaults.standard.set(on, forKey: "whitepoint-\(displays[i].key)")
+        Displays.applyWhitePoints(displays, reset: !on)
+    }
+
+    func setWhiteStrength(_ id: CGDirectDisplayID, _ v: Double) {
+        guard let i = displays.firstIndex(where: { $0.id == id }) else { return }
+        displays[i].whiteStrength = v
+        UserDefaults.standard.set(v, forKey: "whitepointStrength-\(displays[i].key)")
+        Displays.applyWhitePoints(displays, reset: false)
     }
 
     func setMode(_ id: CGDirectDisplayID, _ mode: ModeOption) {

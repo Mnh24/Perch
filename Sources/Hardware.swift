@@ -244,7 +244,9 @@ struct ModeOption: Identifiable, Equatable {
 struct DisplayState: Identifiable {
     let id: CGDirectDisplayID
     var name: String
+    var key: String        // stable per-screen id (UUID): identical monitors share a name/model/serial
     var builtin: Bool
+    var whiteStrength = 0.25
     var brightness: Double = 1
     var brightnessKnown = false
     var maxValue = 100
@@ -291,7 +293,9 @@ enum Displays {
             let screen = NSScreen.screens.first {
                 ($0.deviceDescription[NSDeviceDescriptionKey("NSScreenNumber")] as? NSNumber)?.uint32Value == id
             }
-            var d = DisplayState(id: id, name: screen?.localizedName ?? "Display \(id)",
+            let uuid = CGDisplayCreateUUIDFromDisplayID(id)?.takeRetainedValue()
+            let key = uuid.flatMap { CFUUIDCreateString(nil, $0) as String? } ?? "id-\(id)"
+            var d = DisplayState(id: id, name: screen?.localizedName ?? "Display \(id)", key: key,
                                  builtin: CGDisplayIsBuiltin(id) != 0)
             d.modes = modes(for: id)
             if let cur = CGDisplayCopyDisplayMode(id) { d.currentMode = modeID(cur) }
@@ -313,10 +317,10 @@ enum Displays {
 
     /// "Reduce White Point": lowers the top of the display's colour curve, so whites look dimmer
     /// without touching the backlight. macOS undoes it automatically when the app quits.
-    static func applyWhitePoints(_ displays: [DisplayState], strength: Double, reset: Bool) {
+    static func applyWhitePoints(_ displays: [DisplayState], reset: Bool) {
         if reset { CGDisplayRestoreColorSyncSettings() }
-        let top = Float(max(0.3, 1 - strength))
         for d in displays where d.reduceWhite {
+            let top = Float(max(0.3, 1 - d.whiteStrength))
             CGSetDisplayTransferByFormula(d.id, 0, top, 1, 0, top, 1, 0, top, 1)
         }
     }

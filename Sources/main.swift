@@ -415,17 +415,6 @@ struct SettingsView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
 
-            GroupBox("Tools") {
-                VStack(alignment: .leading, spacing: 10) {
-                    HStack {
-                        Text("Reduce White Point strength")
-                        Slider(value: $d.whitePointStrength, in: 0.1...0.6)
-                        Text("\(Int(d.whitePointStrength * 100))%").monospacedDigit().frame(width: 40, alignment: .trailing)
-                    }
-                }
-                .padding(6)
-            }
-
             GroupBox("Clipboard History") {
                 VStack(alignment: .leading, spacing: 10) {
                     Toggle("Keep clipboard history (text and images; passwords from password managers are skipped)", isOn: $tools.clipboardOn)
